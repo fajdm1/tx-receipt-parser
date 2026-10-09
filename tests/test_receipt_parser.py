@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -7,6 +9,7 @@ from src.receipt_parser import (
     Receipt,
     format_receipt,
     load_receipts,
+    main,
     select_receipts,
     summarize,
 )
@@ -73,6 +76,27 @@ class FilterAndFormatTest(unittest.TestCase):
     def test_summarize(self):
         receipts = [Receipt('0x1', 1, 10), Receipt('0x2', 0, 20)]
         self.assertEqual(summarize(receipts), 'receipts=2 failed=1 gas=30 logs=0')
+
+
+class CliTest(unittest.TestCase):
+    def test_failed_only_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'receipts.json'
+            path.write_text(
+                json.dumps(
+                    [
+                        {'hash': '0x1', 'status': 1, 'gasUsed': 10},
+                        {'hash': '0x2', 'status': 0, 'gasUsed': 20},
+                    ]
+                ),
+                encoding='utf-8',
+            )
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = main([str(path), '--failed-only'])
+        self.assertEqual(code, 0)
+        self.assertIn('0x2 status=failed gas=20 logs=0', out.getvalue())
+        self.assertNotIn('0x1', out.getvalue())
 
 
 if __name__ == '__main__':
