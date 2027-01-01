@@ -98,6 +98,19 @@ class CliTest(unittest.TestCase):
         self.assertIn('0x2 status=failed gas=20 logs=0', out.getvalue())
         self.assertNotIn('0x1', out.getvalue())
 
+    def test_summary_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'receipts.json'
+            path.write_text(
+                json.dumps([{'hash': '0x1', 'status': 1, 'gasUsed': 10}]),
+                encoding='utf-8',
+            )
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = main([str(path), '--summary'])
+        self.assertEqual(code, 0)
+        self.assertIn('receipts=1 failed=0 gas=10 logs=0', out.getvalue())
+
 
 if __name__ == '__main__':
     unittest.main()
