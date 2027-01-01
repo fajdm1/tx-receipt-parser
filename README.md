@@ -63,4 +63,4 @@ Stdlib only. No RPC calls, no network access, no third-party packages.
 
 ## Limitations
 
-Receipts must already be exported as JSON. The parser does not decode event topics or validate addresses. See `LICENSE` for terms.
+Receipts must already be exported as JSON. The parser does not decode event topics or validate addresses. Hex quantities are converted with `int(value, 0)`; malformed values fall back to zero. See `LICENSE` for terms.
